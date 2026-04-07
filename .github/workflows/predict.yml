@@ -25,6 +25,12 @@ jobs:
       # 1:copy the repo onto the blank GitHub machine
       - name: Checkout repository
         uses: actions/checkout@v4
+ 
+      - name: debug - show file struct
+        run: |
+          pwd
+          ls -la
+          ls -la myopsproj/ || echo "no myopsproj folder"
 
       # 2:install Python
       - name: Set up Python 3.10
