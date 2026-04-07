@@ -47,7 +47,7 @@ jobs:
       #     if preprocess, features, or models are broken then stop here
       #     predict.py never runs on broken code
       - name: Run tests
-        run: pytest tests/ -v
+        run: pytest myopsbotproj/tests/ -v
 
       # 5:make sure the model file exists before trying to predict
       - name: Check model artifact exists
