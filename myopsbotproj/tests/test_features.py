@@ -3,7 +3,7 @@
 import pandas as pd
 import numpy as np
 
-from src.features.build_features import build_features
+from myopsbotproj.src.features.build_features import build_features
 
 
 def test_build_features_creates_expected_columns():

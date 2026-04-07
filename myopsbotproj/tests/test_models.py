@@ -5,7 +5,7 @@ import pandas as pd
 import numpy as np
 import pytest
 from pathlib import Path
-from src.models.train import train
+from myopsbotproj.src.models.train import train
 
 
 BASE_DIR = Path(__file__).resolve().parents[1]
