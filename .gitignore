@@ -1,0 +1,4 @@
+myopsbotproj/__pycache__/
+myopsbotproj/*.pyc
+myopsbotproj/.env
+myopsbotproj/mlruns/

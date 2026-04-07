@@ -1,0 +1,66 @@
+# .github/workflows/predict.yml
+
+name: Predict - Bot Detection Inference
+
+on:
+  workflow_dispatch:
+    inputs:
+      model_name:
+        description: "Model to use for prediction"
+        required: false
+        default: "xgb"
+        type: choice
+        options:
+          - xgb
+          - random_forest
+          - decision_tree
+          - logistic_regression
+
+jobs:
+  predict:
+    name: Run inference pipeline
+    runs-on: ubuntu-latest
+
+    steps:
+      # 1:copy the repo onto the blank GitHub machine
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # 2:install Python
+      - name: Set up Python 3.10
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+          cache: "pip"
+
+      # 3:install dependencies
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      # 4:run all tests BEFORE doing anything else
+      #     if preprocess, features, or models are broken then stop here
+      #     predict.py never runs on broken code
+      - name: Run tests
+        run: pytest tests/ -v
+
+      # 5:make sure the model file exists before trying to predict
+      - name: Check model artifact exists
+        run: |
+          if [ ! -f "models/artifacts/${{ github.event.inputs.model_name }}_model_v1.pkl" ]; then
+            echo "Model not found: models/artifacts/${{ github.event.inputs.model_name }}_model_v1.pkl"
+            echo "Run train.py locally and commit the .pkl file first."
+            exit 1
+          fi
+          echo "Model artifact found"
+
+      # 6:run predict.py (only reached if all tests passed)
+      - name: Run prediction
+        run: python -m src.models.predict
+
+      # 7:upload predictions CSV, downloadable from GitHub UI
+      - name: Upload prediction results
+        uses: actions/upload-artifact@v4
+        with:
+          name: predictions-${{ github.run_id }}
+          path: reports/predictions/
+          retention-days: 30

@@ -1,0 +1,38 @@
+xgboost:
+  n_estimators: 200
+  max_depth: 4
+  learning_rate: 0.05
+  subsample: 0.8
+  colsample_bytree: 0.8
+  min_child_weight: 3
+  gamma: 0.2
+  reg_alpha: 0.5
+  reg_lambda: 2
+  eval_metric: "logloss"
+
+decision_tree:
+  criterion: "entropy"
+  min_samples_leaf: 50
+  min_samples_split: 10
+
+random_forest:
+  criterion: "entropy"
+  min_samples_leaf: 100
+  min_samples_split: 20
+  n_estimators: 100
+
+logistic_regression:
+  penalty: "l2"
+  C: 1.0
+  solver: "lbfgs"
+  max_iter: 1000
+  
+  
+saved_models:
+  xgb: models/artifacts/xgb_model_v1.pkl
+  rf: models/artifacts/rf_model_v1.pkl
+  dt: models/artifacts/dt_model_v1.pkl
+  lr: models/artifacts/lr_model_v1.pkl
+
+default_prediction_model: xgb
+  

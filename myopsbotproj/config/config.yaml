@@ -1,0 +1,20 @@
+data:
+  raw_data_path: "data/raw/botDATAn.csv" 
+  prediction_input_path: "data/new/new_data.csv"  
+  processed_dir: "data/processed"  
+
+model:
+  save_dir: "models/artifacts"
+
+training:
+  test_size: 0.3
+  random_state: 42
+  reference_date: "2026-02-15"
+
+features:
+  reference_date: "2026-02-15"  
+
+paths: 
+  metrics_dir: "reports/metrics"
+  predictions_dir: "reports/predictions"
+  prediction_output_path: "reports/predictions/predictions.csv"
