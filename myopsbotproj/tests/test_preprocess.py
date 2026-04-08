@@ -2,7 +2,7 @@
 
 import pandas as pd
 import numpy as np
-from myopsbotproj.src.data.preprocess import clean_data
+from src.data.preprocess import clean_data
 
 
 def create_sample_dataframe():

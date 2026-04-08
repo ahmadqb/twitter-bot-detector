@@ -20,7 +20,9 @@ jobs:
   predict:
     name: Run inference pipeline
     runs-on: ubuntu-latest
-
+    defaults:
+      run:
+        working-directory: myopsbotproj
     steps:
       # 1:copy the repo onto the blank GitHub machine
       - name: Checkout repository
