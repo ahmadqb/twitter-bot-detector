@@ -60,10 +60,10 @@ def test_train_saves_models(monkeypatch, fake_dataframe, tmp_path):
     assert len(X_test) == len(y_test)
 
     
-    assert (tmp_path / "xgb_model_v1.pkl").exists(), "XGBoost model not saved"
-    assert (tmp_path / "dt_model_v1.pkl").exists(),  "Decision tree model not saved"
-    assert (tmp_path / "rf_model_v1.pkl").exists(),  "Random forest model not saved"
-    assert (tmp_path / "lr_model_v1.pkl").exists(),  "Logistic regression model not saved"
+    assert (tmp_path / "xgb_model_v1.pkl").exists()
+    assert (tmp_path / "dt_model_v1.pkl").exists()
+    assert (tmp_path / "rf_model_v1.pkl").exists()
+    assert (tmp_path / "lr_model_v1.pkl").exists()
    
   
   
