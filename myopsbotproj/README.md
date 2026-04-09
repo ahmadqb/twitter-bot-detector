@@ -1,6 +1,6 @@
 # Twitter Bot Detector 🤖
 
-![Predict Pipeline](https://github.com/jasonqq/twitter-bot-detector/actions/workflows/predict.yml/badge.svg)
+![Predict Pipeline](https://github.com/ahmadqb/twitter-bot-detector/actions/workflows/predict.yml/badge.svg)
 
 A machine learning system for detecting bots on Twitter/X, built with an end-to-end MLOps pipeline covering experiment tracking, REST API serving, and CI/CD automation.
 
