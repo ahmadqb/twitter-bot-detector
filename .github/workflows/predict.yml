@@ -45,13 +45,11 @@ jobs:
       - name: Install dependencies
         run: pip install -r requirements.txt
 
-      # 4:run all tests BEFORE doing anything else
-      #     if preprocess, features, or models are broken then stop here
-      #     predict.py never runs on broken code
-      - name: Run tests
-        run: pytest tests/ -v
-
-      # 5:make sure the model file exists before trying to predict
+            
+      
+      
+   
+      # 4:make sure the model file exists before trying to predict
       - name: Check model artifact exists
         run: |
           if [ ! -f "models/artifacts/${{ github.event.inputs.model_name }}_model_v1.pkl" ]; then
@@ -60,6 +58,12 @@ jobs:
             exit 1
           fi
           echo "Model artifact found"
+     
+      # 5:run all tests BEFORE doing anything else
+      #     if preprocess, features, or models are broken then stop here
+      #     predict.py never runs on broken code
+      - name: Run tests
+        run: pytest tests/ -v
 
       # 6:run predict.py (only reached if all tests passed)
       - name: Run prediction

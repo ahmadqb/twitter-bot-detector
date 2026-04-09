@@ -23,7 +23,14 @@ def fake_dataframe():
     })
 
 
-def test_train_saves_models(monkeypatch, fake_dataframe):
+def test_train_saves_models(monkeypatch, fake_dataframe, tmp_path):
+
+
+    monkeypatch.setattr(
+         "src.models.train.MODEL_DIR",
+         tmp_path / "artifacts"
+
+    )
 
     monkeypatch.setattr(
         "src.models.train.load_raw_data",
@@ -42,8 +49,8 @@ def test_train_saves_models(monkeypatch, fake_dataframe):
     )
 
     
-    if MODEL_DIR.exists():
-        shutil.rmtree(MODEL_DIR)
+    
+    
 
     X_test, y_test = train()
 
@@ -53,10 +60,10 @@ def test_train_saves_models(monkeypatch, fake_dataframe):
     assert len(X_test) == len(y_test)
 
     
-    assert (MODEL_DIR / "xgb_model_v1.pkl").exists(), "XGBoost model not saved"
-    assert (MODEL_DIR / "dt_model_v1.pkl").exists(),  "Decision tree model not saved"
-    assert (MODEL_DIR / "rf_model_v1.pkl").exists(),  "Random forest model not saved"
-    assert (MODEL_DIR / "lr_model_v1.pkl").exists(),  "Logistic regression model not saved"
+    assert (tmp_path / "xgb_model_v1.pkl").exists(), "XGBoost model not saved"
+    assert (tmp_path / "dt_model_v1.pkl").exists(),  "Decision tree model not saved"
+    assert (tmp_path / "rf_model_v1.pkl").exists(),  "Random forest model not saved"
+    assert (tmp_path / "lr_model_v1.pkl").exists(),  "Logistic regression model not saved"
    
-    if MODEL_DIR.exists():
-        shutil.rmtree(MODEL_DIR)
+  
+  
