@@ -57,3 +57,6 @@ def test_train_saves_models(monkeypatch, fake_dataframe):
     assert (MODEL_DIR / "dt_model_v1.pkl").exists(),  "Decision tree model not saved"
     assert (MODEL_DIR / "rf_model_v1.pkl").exists(),  "Random forest model not saved"
     assert (MODEL_DIR / "lr_model_v1.pkl").exists(),  "Logistic regression model not saved"
+   
+    if MODEL_DIR.exists():
+        shutil.rmtree(MODEL_DIR)
