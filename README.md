@@ -41,41 +41,81 @@ All runs tracked and compared in MLflow.
 ## Project Structure
 
 ```
-myopsbotproj/
-├── .github/
-│   └── workflows/
-│       └── predict.yml       # CI/CD pipeline
-├── config/
-│   ├── config.yaml           # paths and training settings
-│   └── model_params.yaml     # hyperparameters for all models
-├── data/
-│   ├── raw/                  # original dataset
-│   ├── processed/            # feature-engineered parquet
-│   ├── new/                  # incoming data for prediction
-│   └── test/                 # held-out test split
-├── models/
-│   └── artifacts/            # saved .pkl model files
-├── reports/
-│   ├── metrics/              # evaluation metrics JSON
-│   └── predictions/          # prediction outputs
-├── src/
-│   ├── api/
-│   │   └── app.py            # FastAPI REST API
-│   ├── data/
-│   │   ├── load_data.py
-│   │   └── preprocess.py
-│   ├── features/
-│   │   └── build_features.py
-│   └── models/
-│       ├── train.py
-│       ├── evaluate.py
-│       └── predict.py
-├── tests/
-│   ├── test_preprocess.py
-│   ├── test_features.py
-│   └── test_models.py
-├── run.py                    # local entry point
-└── requirements.txt
+.
+├── myopsbotproj
+│   ├── config
+│   │   ├── config.yaml
+│   │   └── model_params.yaml
+│   ├── conftest.py
+│   ├── data
+│   │   ├── interim
+│   │   │   └── twitter_data_cleaned.csv
+│   │   ├── new
+│   │   │   └── new_data.csv
+│   │   ├── processed
+│   │   │   ├── features.parquet
+│   │   │   └── twitter_features.parquet
+│   │   ├── raw
+│   │   │   └── botDATAn.csv
+│   │   └── test
+│   │       └── test_data.csv
+│   ├── docker-compose.yml
+│   ├── Dockerfile
+│   ├── models
+│   │   └── artifacts
+│   │       ├── dt_model_v1.pkl
+│   │       ├── lr_model_v1.pkl
+│   │       ├── rf_model_v1.pkl
+│   │       └── xgb_model_v1.pkl
+│   ├── notebooks
+│   │   └── exploratory_eda.ipynb
+│   ├── README.md
+│   ├── reports
+│   │   ├── metrics
+│   │   │   ├── dt_metrics.json
+│   │   │   ├── lr_metrics.json
+│   │   │   ├── metrics_summary.json
+│   │   │   ├── rf_metrics.json
+│   │   │   └── xgb_metrics.json
+│   │   └── predictions
+│   │       └── predictions.csv
+│   ├── requirements.txt
+│   ├── run.py
+│   ├── src
+│   │   ├── api
+│   │   │   └── app.py
+│   │   ├── data
+│   │   │   ├── load_data.py
+│   │   │   └── preprocess.py
+│   │   ├── features
+│   │   │   └── build_features.py
+│   │   ├── models
+│   │   │   ├── evaluate.py
+│   │   │   ├── predict.py
+│   │   │   └── train.py
+│   │   ├── pipeline
+│   │   │   └── predictPipeline.py
+│   │   └── visualization
+│   │       └── plot.py
+│   ├── tests
+│   │   ├── test_features.py
+│   │   ├── test_models.py
+│   │   └── test_preprocess.py
+│   └── venv
+│       ├── bin
+│       │   ├── python -> python3
+│       │   ├── python3 -> /usr/bin/python3
+│       │   └── python3.10 -> python3
+│       ├── include
+│       ├── lib
+│       │   └── python3.10
+│       │       └── site-packages
+│       ├── lib64 -> lib
+│       └── pyvenv.cfg
+└── README.md
+
+29 directories, 42 files
+
 
 ```
 
@@ -111,10 +151,46 @@ Automated inference pipeline triggered manually or via API:
 - Saves prediction results as downloadable artifacts
 
 ### 4. Containerization — Docker + Docker Compose
-*(coming soon)*
+The API and MLflow tracking server are fully containerized and orchestrated with Docker Compose.
+
+**Build and run locally:**
+```bash
+docker build -t bot-detector .
+docker run -p 8000:8000 bot-detector
+```
+
+**Run full stack (API + MLflow UI):**
+```bash
+docker compose up --build
+# API        → http://localhost:8000/docs
+# MLflow UI  → http://localhost:5000
+```
+
+Services:
+- `api` — FastAPI app served by Uvicorn, mounts local model artifacts and data
+- `mlflow` — MLflow tracking server, mounts local `mlruns/` for experiment history
+
+---
 
 ### 5. Cloud Storage — AWS ECR
-*(coming soon)*
+Docker images are stored in a private AWS Elastic Container Registry repository.
+
+**Repository:** `121154743800.dkr.ecr.us-east-1.amazonaws.com/bot-detector-api`
+
+**Push a new image manually:**
+```bash
+aws ecr get-login-password --region us-east-1 \
+  | docker login --username AWS --password-stdin \
+    121154743800.dkr.ecr.us-east-1.amazonaws.com
+
+docker tag myopsbotproj-api:latest \
+  121154743800.dkr.ecr.us-east-1.amazonaws.com/bot-detector-api:latest
+
+docker push \
+  121154743800.dkr.ecr.us-east-1.amazonaws.com/bot-detector-api:latest
+```
+
+**Automated via CI/CD:** The `docker-publish.yml` workflow builds and pushes a fresh image to ECR on every push to `main`, or can be triggered manually via GitHub Actions.
 
 ---
 
