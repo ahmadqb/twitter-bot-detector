@@ -1,9 +1,7 @@
-# docker-compose.yml
-version: "3.9"
-
 services:
   api:
     build: .
+    image: bot-detector-api:local
     ports:
       - "8000:8000"
     volumes:
@@ -12,18 +10,17 @@ services:
       - ./reports:/app/reports
     environment:
       - PYTHONUNBUFFERED=1
-    depends_on:
-      - mlflow
 
   mlflow:
-    image: python:3.10-slim
-    working_dir: /mlflow
+    image: bot-detector-api:local
+    depends_on:
+      - api
+    working_dir: /app
     volumes:
-      - ./mlruns:/mlflow/mlruns
+      - ./mlruns:/app/mlruns
     ports:
       - "5000:5000"
     command: >
-      bash -c "pip install mlflow --quiet &&
-               mlflow server --host 0.0.0.0 --port 5000
-               --backend-store-uri file:///mlflow/mlruns
-               --default-artifact-root file:///mlflow/mlruns"
+      mlflow server --host 0.0.0.0 --port 5000
+      --backend-store-uri file:///app/mlruns
+      --default-artifact-root file:///app/mlruns
