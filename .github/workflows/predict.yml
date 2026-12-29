@@ -11,10 +11,12 @@ on:
         default: "xgb"
         type: choice
         options:
-          - xgb
-          - random_forest
-          - decision_tree
-          - logistic_regression
+        - xgb
+        - random_forest
+        - decision_tree
+        - logistic_regression
+  schedule:
+  - cron: '0 12 * * *' # every day at 12:00 UTC (7:00 AM EST) 
 
 jobs:
   predict:
@@ -24,55 +26,53 @@ jobs:
       run:
         working-directory: myopsbotproj
     steps:
-      # 1:copy the repo onto the blank GitHub machine
-      - name: Checkout repository
-        uses: actions/checkout@v4
- 
-      - name: debug - show file struct
-        run: |
-          pwd
-          ls -la
-          ls -la myopsproj/ || echo "no myopsproj folder"
+    # 1:copy the repo onto the blank GitHub machine
+    - name: Checkout repository
+      uses: actions/checkout@v4
 
-      # 2:install Python
-      - name: Set up Python 3.10
-        uses: actions/setup-python@v5
-        with:
-          python-version: "3.10"
-          cache: "pip"
+    - name: debug - show file struct
+      run: |
+        pwd
+        ls -la
+        ls -la myopsproj/ || echo "no myopsproj folder"
 
-      # 3:install dependencies
-      - name: Install dependencies
-        run: pip install -r requirements.txt
+    # 2:install Python
+    - name: Set up Python 3.10
+      uses: actions/setup-python@v5
+      with:
+        python-version: "3.10"
+        cache: "pip"
 
-            
-      
-      
-   
-      # 4:make sure the model file exists before trying to predict
-      - name: Check model artifact exists
-        run: |
-          if [ ! -f "models/artifacts/${{ github.event.inputs.model_name }}_model_v1.pkl" ]; then
-            echo "Model not found: models/artifacts/${{ github.event.inputs.model_name }}_model_v1.pkl"
-            echo "Run train.py locally and commit the .pkl file first."
-            exit 1
-          fi
-          echo "Model artifact found"
-     
-      # 5:run all tests BEFORE doing anything else
-      #     if preprocess, features, or models are broken then stop here
-      #     predict.py never runs on broken code
-      - name: Run tests
-        run: pytest tests/ -v
+    # 3:install dependencies
+    - name: Install dependencies
+      run: pip install -r requirements.txt
 
-      # 6:run predict.py (only reached if all tests passed)
-      - name: Run prediction
-        run: python -m src.models.predict
+    # 4:make sure the model file exists before trying to predict
+    - name: Check model artifact exists
+      env:
+        MODEL_NAME: ${{ github.event.inputs.model_name }}
+      run: |
+        if [ ! -f "models/artifacts/${MODEL_NAME}_model_v1.pkl" ]; then
+          echo "Model not found: models/artifacts/${MODEL_NAME}_model_v1.pkl"
+          echo "Run train.py locally and commit the .pkl file first."
+          exit 1
+        fi
+        echo "Model artifact found"
 
-      # 7:upload predictions CSV, downloadable from GitHub UI
-      - name: Upload prediction results
-        uses: actions/upload-artifact@v4
-        with:
-          name: predictions-${{ github.run_id }}
-          path: reports/predictions/
-          retention-days: 30
+    # 5:run all tests BEFORE doing anything else
+    #     if preprocess, features, or models are broken then stop here
+    #     predict.py never runs on broken code
+    - name: Run tests
+      run: pytest tests/ -v
+
+    # 6:run predict.py (only reached if all tests passed)
+    - name: Run prediction
+      run: python -m src.models.predict
+
+    # 7:upload predictions CSV, downloadable from GitHub UI
+    - name: Upload prediction results
+      uses: actions/upload-artifact@v4
+      with:
+        name: predictions-${{ github.run_id }}
+        path: reports/predictions/
+        retention-days: 30
