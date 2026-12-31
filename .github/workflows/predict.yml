@@ -4,17 +4,6 @@ name: Predict - Bot Detection Inference
 
 on:
   workflow_dispatch:
-    inputs:
-      model_name:
-        description: "Model to use for prediction"
-        required: false
-        default: "xgb"
-        type: choice
-        options:
-        - xgb
-        - random_forest
-        - decision_tree
-        - logistic_regression
   schedule:
   - cron: '0 20 * * *' # every day at 20:00 UTC 
 
