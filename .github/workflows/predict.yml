@@ -16,7 +16,7 @@ on:
         - decision_tree
         - logistic_regression
   schedule:
-  - cron: '0 12 * * *' # every day at 12:00 UTC (7:00 AM EST) 
+  - cron: '0 20 * * *' # every day at 20:00 UTC 
 
 jobs:
   predict:
@@ -47,29 +47,17 @@ jobs:
     - name: Install dependencies
       run: pip install -r requirements.txt
 
-    # 4:make sure the model file exists before trying to predict
-    - name: Check model artifact exists
-      env:
-        MODEL_NAME: ${{ github.event.inputs.model_name }}
-      run: |
-        if [ ! -f "models/artifacts/${MODEL_NAME}_model_v1.pkl" ]; then
-          echo "Model not found: models/artifacts/${MODEL_NAME}_model_v1.pkl"
-          echo "Run train.py locally and commit the .pkl file first."
-          exit 1
-        fi
-        echo "Model artifact found"
-
-    # 5:run all tests BEFORE doing anything else
+    # 4:run all tests BEFORE doing anything else
     #     if preprocess, features, or models are broken then stop here
     #     predict.py never runs on broken code
     - name: Run tests
       run: pytest tests/ -v
 
-    # 6:run predict.py (only reached if all tests passed)
+    # 5:run predict.py (only reached if all tests passed)
     - name: Run prediction
       run: python -m src.models.predict
 
-    # 7:upload predictions CSV, downloadable from GitHub UI
+    # 6:upload predictions CSV, downloadable from GitHub UI
     - name: Upload prediction results
       uses: actions/upload-artifact@v4
       with:
