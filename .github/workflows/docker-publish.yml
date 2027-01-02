@@ -1,12 +1,7 @@
 name: Build and Push to ECR
 
 on:
-  push:
-    branches:
-    - main
-    paths:
-    - "myopsbotproj/**"
-    - ".github/workflows/docker-publish.yml"
+
   workflow_dispatch:
     # manual only, so it doesn't fail on every push
 

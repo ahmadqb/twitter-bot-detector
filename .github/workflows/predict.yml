@@ -4,8 +4,7 @@ name: Predict - Bot Detection Inference
 
 on:
   workflow_dispatch:
-  schedule:
-  - cron: '0 20 * * *' # every day at 20:00 UTC 
+
 
 jobs:
   predict:
